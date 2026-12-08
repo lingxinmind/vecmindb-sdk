@@ -82,7 +82,7 @@ from .agent_turns import (
 )
 from typing import Optional
 
-__version__ = "1.2.8"
+__version__ = "1.2.9"
 
 
 def connect(
