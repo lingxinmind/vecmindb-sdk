@@ -1,0 +1,77 @@
+# VecminDB 3-Node Raft Cluster Deployment Manifest (one-command bootstrap)
+# Usage:
+#   curl -sSL https://raw.githubusercontent.com/lingxinmind/vecmindb-sdk/main/docker-compose.cluster.yml -o docker-compose.cluster.yml
+#   export VECMIN_ADMIN_KEY=<strong-random-key>        # e.g. openssl rand -hex 16
+#   export VECMIN_CLUSTER_TOKEN=<strong-random-token>  # e.g. openssl rand -hex 16
+#   docker compose -f docker-compose.cluster.yml up -d
+#
+# Daily ops:
+#   Status:   docker compose -f docker-compose.cluster.yml ps
+#   Logs:     docker compose -f docker-compose.cluster.yml logs -f node1
+#   Upgrade:  docker compose -f docker-compose.cluster.yml pull && docker compose -f docker-compose.cluster.yml up -d
+#   Teardown (named volumes preserved): docker compose -f docker-compose.cluster.yml down
+#
+# [CREDENTIAL SHARING CONTRACT] config.yml is auto-generated per node and tuned
+# to the resources that node sees — it is a hardware-derived artifact, never
+# shared across nodes. The ONLY values that must match across nodes are the two
+# cluster credentials, pinned via the layered env source (config/mod.rs
+# Environment::with_prefix("VECMIN").separator("__")):
+#   - VECMIN__SECURITY__ADMIN_KEY          (API auth + node auto-registration)
+#   - VECMIN__DISTRIBUTED__INTERNAL_TOKEN  (raft-rpc auth; join handshake does
+#     NOT sync tokens, so a shared value is mandatory)
+# Both are compose-interpolated from your shell env and FAIL FAST when unset —
+# no default weak credentials.
+#
+# [MAINLAND MIRROR] If ghcr.io is unreachable, flip the image line to the
+# Aliyun ACR mirror:
+#   image: crpi-ngtfnt7d3tsnwk7l.cn-shanghai.personal.cr.aliyuncs.com/vecmindb/vecmindb:latest
+
+name: vecmindb-cluster
+
+x-vecmindb-node: &vecmindb-node
+  image: ghcr.io/lingxinmind/vecmindb:latest
+  # image: crpi-ngtfnt7d3tsnwk7l.cn-shanghai.personal.cr.aliyuncs.com/vecmindb/vecmindb:latest
+  stop_grace_period: 120s
+  restart: unless-stopped
+  environment:
+    - LOG_FORMAT=json
+    - LOG_LEVEL=info
+    - VECMIN_HOST=0.0.0.0
+    - VECMIN__SECURITY__ADMIN_KEY=${VECMIN_ADMIN_KEY:?export VECMIN_ADMIN_KEY first (openssl rand -hex 16)}
+    - VECMIN__DISTRIBUTED__INTERNAL_TOKEN=${VECMIN_CLUSTER_TOKEN:?export VECMIN_CLUSTER_TOKEN first (openssl rand -hex 16)}
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:5520/healthz/ready"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 30s
+
+services:
+  node1:
+    <<: *vecmindb-node
+    ports:
+      - "5520:5520" # API entry; raft 6001-6003 stays inside the compose network
+    volumes:
+      - vecmindb_node1_data:/home/vecminDB/data
+      - vecmindb_node1_logs:/home/vecminDB/logs
+    command: ["--node-id", "1", "--raft-port", "6001", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+  node2:
+    <<: *vecmindb-node
+    volumes:
+      - vecmindb_node2_data:/home/vecminDB/data
+      - vecmindb_node2_logs:/home/vecminDB/logs
+    command: ["--node-id", "2", "--raft-port", "6002", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+  node3:
+    <<: *vecmindb-node
+    volumes:
+      - vecmindb_node3_data:/home/vecminDB/data
+      - vecmindb_node3_logs:/home/vecminDB/logs
+    command: ["--node-id", "3", "--raft-port", "6003", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+
+volumes:
+  vecmindb_node1_data:
+  vecmindb_node1_logs:
+  vecmindb_node2_data:
+  vecmindb_node2_logs:
+  vecmindb_node3_data:
+  vecmindb_node3_logs:
