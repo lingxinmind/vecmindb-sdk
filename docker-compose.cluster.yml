@@ -54,19 +54,19 @@ services:
     volumes:
       - vecmindb_node1_data:/home/vecminDB/data
       - vecmindb_node1_logs:/home/vecminDB/logs
-    command: ["--node-id", "1", "--raft-port", "6001", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+    command: ["--node-id", "1", "--raft-port", "6001", "--peers", "1=node1:6001@5520,2=node2:6002@5520,3=node3:6003@5520"]
   node2:
     <<: *vecmindb-node
     volumes:
       - vecmindb_node2_data:/home/vecminDB/data
       - vecmindb_node2_logs:/home/vecminDB/logs
-    command: ["--node-id", "2", "--raft-port", "6002", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+    command: ["--node-id", "2", "--raft-port", "6002", "--peers", "1=node1:6001@5520,2=node2:6002@5520,3=node3:6003@5520"]
   node3:
     <<: *vecmindb-node
     volumes:
       - vecmindb_node3_data:/home/vecminDB/data
       - vecmindb_node3_logs:/home/vecminDB/logs
-    command: ["--node-id", "3", "--raft-port", "6003", "--peers", "1=node1:6001,2=node2:6002,3=node3:6003"]
+    command: ["--node-id", "3", "--raft-port", "6003", "--peers", "1=node1:6001@5520,2=node2:6002@5520,3=node3:6003@5520"]
 
 volumes:
   vecmindb_node1_data:
