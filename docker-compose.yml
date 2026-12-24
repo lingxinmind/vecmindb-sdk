@@ -1,26 +1,10 @@
-# VecminDB Single-Node Production Deployment Manifest (standalone MCP)
-# Usage (recommended):
-#   curl -sSL https://raw.githubusercontent.com/lingxinmind/vecmindb-sdk/main/bootstrap.sh -o bootstrap.sh
-#   export VECMIN_ADMIN_KEY=$(openssl rand -hex 16)   # generated if unset
-#   bash bootstrap.sh
-# (manual path: export VECMIN_ADMIN_KEY=... && docker compose -f docker-compose.yml up -d)
+# VecminDB Single-Node Production Deployment Manifest
+# Usage:
+#   curl -sSL https://raw.githubusercontent.com/lingxinmind/vecmindb-sdk/main/docker-compose.yml -o docker-compose.yml
+#   docker compose up -d
 #
-# Daily ops:
-#   Status:   docker compose -f docker-compose.yml ps
-#   Logs:     docker compose -f docker-compose.yml logs -f vecmindb
-#   Upgrade:  docker compose -f docker-compose.yml pull && docker compose -f docker-compose.yml up -d
-#   Teardown (named volume preserved): docker compose -f docker-compose.yml down
-#
-# [CREDENTIAL CONTRACT] The admin key (API auth + MCP x-api-key header) is
-# resolved from the VECMIN_ADMIN_KEY env var into the layered env source
-# (config/mod.rs Environment::with_prefix("VECMIN").separator("__")) as
-# VECMIN__SECURITY__ADMIN_KEY. bootstrap.sh persists it into .env next to
-# this manifest (compose auto-loads .env), so plain `docker compose`
-# commands work in later sessions too.
-# No default weak credential: compose FAILS FAST when the var is unset.
-#
-# [MAINLAND MIRROR] If ghcr.io is unreachable, flip the image line to the
-# Aliyun ACR mirror below.
+# Daily Upgrade:
+#   docker compose pull && docker compose up -d
 
 # [DATA DURABILITY]: Pin the compose project name. Without this, the project
 # name (and therefore the volume names) derive from the directory the user
@@ -51,7 +35,7 @@ services:
       - VECMIN_HOST=0.0.0.0
       - VECMIN_PORT=5520
       - VECMIN_RAFT_PORT=5521
-      - VECMIN__SECURITY__ADMIN_KEY=${VECMIN_ADMIN_KEY:?export VECMIN_ADMIN_KEY first (openssl rand -hex 16)}
+      - VECMIN_ADMIN_KEY=${VECMIN_ADMIN_KEY:-}
     deploy:
       resources:
         limits:
