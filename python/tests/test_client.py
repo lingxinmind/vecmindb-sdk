@@ -127,6 +127,40 @@ class TestExceptions(unittest.TestCase):
         self.assertEqual(str(exc2), "plain error")
 
 
+class TestInsertId(unittest.TestCase):
+    """insert() must return a usable vector id (mocked transport)."""
+
+    def _make_client(self) -> VecminClient:
+        return VecminClient(base_url="http://localhost:5520", api_key="test-key")
+
+    def test_insert_returns_request_id_when_data_null(self):
+        """REGRESSION (2026-12-25, live-probed on 1.3.1): every REST write
+        answers {"data": null, "message": "Applied successfully."}; insert()
+        used to stringify the missing id into the literal "None" — a
+        fabricated success that broke the follow-up delete with a 404."""
+        client = self._make_client()
+        client._api_post = MagicMock(return_value={
+            "success": True, "data": None, "error": None, "code": 200,
+            "message": "Applied successfully.",
+        })
+        doc_id = client.insert(
+            "c", vector=[0.1, 0.2, 0.3], metadata={"agent_id": "sdk_test"}
+        )
+        self.assertIsInstance(doc_id, str)
+        self.assertNotEqual(doc_id, "None", "a null server id must never be stringified")
+        self.assertEqual(len(doc_id), 36, "client-generated uuid4 is the stored id")
+
+    def test_insert_honors_explicit_client_id(self):
+        client = self._make_client()
+        client._api_post = MagicMock(return_value={"success": True, "data": None})
+        self.assertEqual(client.insert("c", vector=[0.1], id="my-id-1"), "my-id-1")
+
+    def test_insert_prefers_server_id_when_echoed(self):
+        client = self._make_client()
+        client._api_post = MagicMock(return_value={"data": {"id": "server-id-1"}})
+        self.assertEqual(client.insert("c", vector=[0.1]), "server-id-1")
+
+
 class TestEnsureCollection(unittest.TestCase):
     """Verify the get-or-create contract of ensure_collection (mocked transport)."""
 

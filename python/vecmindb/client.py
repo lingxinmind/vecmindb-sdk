@@ -387,16 +387,27 @@ class VecminClient:
         Returns:
             The vector identifier.
         """
-        payload = InsertRequest(id=id or str(uuid.uuid4()), data=vector, metadata=metadata)
+        req_id = id or str(uuid.uuid4())
+        payload = InsertRequest(id=req_id, data=vector, metadata=metadata)
         data = self._api_post(
             f"/collections/{collection}/vectors",
             payload.model_dump(exclude_none=True),
             **kw,
         )
-        result = data.get("data", data)
-        if isinstance(result, dict):
-            return result.get("id", result.get("data", str(result)))
-        return str(result)
+        # [HONESTY GUARD] (2026-12-25) Every REST write since the consensus
+        # rewrite answers {"data": null, "message": "Applied successfully."} —
+        # the apply result is discarded server-side. The stored id is the
+        # client-assigned request id (the engine honors it), so return THAT.
+        # The previous parsing stringified a missing/null id into the literal
+        # "None", which surfaced later as a 404 on delete — a fabricated
+        # success. If the server ever echoes a DIFFERENT id, it wins.
+        if isinstance(data, dict):
+            result = data.get("data")
+            if isinstance(result, dict):
+                server_id = result.get("id")
+                if server_id:
+                    return server_id
+        return req_id
 
     def batch_insert(
         self,
