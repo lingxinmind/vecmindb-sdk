@@ -305,4 +305,4 @@ Unlike generic vector databases that act as static drives, VecminDB acts as a co
 *   **100% Air-Gapped Single-Binary**: Built-in BGE-M3 ONNX runtime. No Python, PyTorch, or external embedding API keys needed. Bounded tightly to machine-level HAI hardware fingerprints.
 
 ---
-**Enterprise Licensing**: For multi-node SOC-2 compliant deployments, please purchase subscriptions or contact us at `contact@lingxinmind.com`.
+**Enterprise Licensing**: For multi-node enterprise deployments, please purchase subscriptions or contact us at `contact@lingxinmind.com`.
