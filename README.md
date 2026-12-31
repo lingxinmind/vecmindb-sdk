@@ -8,7 +8,7 @@ Free tier: 5 agents / 100K vectors. · [lingxinmind.com](https://lingxinmind.com
 
 ⚠️ **License & Boundary Note**:
 *   **SDK (This Repository)**: The client libraries (Python & TypeScript) hosted in this repository are **open-source** under the **MIT License**. We welcome community contributions, integrations, and pull requests!
-*   **VecminDB Server (Pre-compiled Binaries & Docker)**: The core database server is **proprietary commercial software** protected by copyright, patent, and trade secret laws, governed by the [VecminDB Proprietary Software License Agreement](https://github.com/lingxinmind/vecminDB/blob/main/LICENSE). The Free Tier supports up to 5 agents and 100K vectors/agent. For enterprise scale-out or clusters, please visit our official website to register and obtain a commercial license: [https://lingxinmind.com](https://lingxinmind.com).
+*   **VecminDB Server (Pre-compiled Binaries & Docker)**: The core database server is **proprietary commercial software** protected by copyright, patent, and trade secret laws, governed by the [VecminDB Proprietary Software License Agreement](LICENSE-PROPRIETARY.md). The Free Tier supports up to 5 agents and 100K vectors/agent. For enterprise scale-out or clusters, please visit our official website to register and obtain a commercial license: [https://lingxinmind.com](https://lingxinmind.com).
 
 ## Deployment & Installation
 
